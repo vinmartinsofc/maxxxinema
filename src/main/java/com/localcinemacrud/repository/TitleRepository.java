@@ -87,6 +87,25 @@ public class TitleRepository {
         return titles;
     }
 
+    public List<Title> getAllByReleaseYear() {
+        List<Title> titles = new ArrayList<>();
+        String sql = "SELECT * FROM titles ORDER BY release_date ASC, name ASC, id ASC";
+
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                titles.add(mapRow(rs));
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error fetching titles by release year: " + e.getMessage());
+        }
+
+        return titles;
+    }
+
     public Title getById(int id) {
         String sql = "SELECT * FROM titles WHERE id = ?";
 

@@ -1,11 +1,12 @@
-# Local cinema
+# Local Cinema
 
-Aplicação de linha de comando em Java para gerenciar filmes, séries e documentários.
+Aplicação em Java para gerenciar filmes, séries e documentários.
 
 ## Funcionalidades
 
 - Cadastro de Filme, Séries e Documentários.
 - Listagem de todos os títulos
+- Listagem de títulos por ano de lançamento
 - Busca por id
 - Busca por nome
 - Remoção de título
@@ -23,7 +24,3 @@ Aplicação de linha de comando em Java para gerenciar filmes, séries e documen
 - Java 21
 - Maven
 - PostgreSQL (via JDBC puro, sem ORM)
-
-## Status
-
-Demais funcionalidades e refinamento de código em andamento.

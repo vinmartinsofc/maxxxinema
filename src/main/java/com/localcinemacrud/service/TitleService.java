@@ -11,22 +11,23 @@ public class TitleService {
     private final TmdbService tmdbService = new TmdbService();
 
     public void menu() {
-        System.out.println("1 - Save Movie");
-        System.out.println("2 - Save Series");
-        System.out.println("3 - Get All");
-        System.out.println("4 - Get By Id");
-        System.out.println("5 - Update");
-        System.out.println("6 - Delete");
-        System.out.println("7 - Search by Name");
-        System.out.println("8 - Add Watched");
-        System.out.println("9 - Save Documentary");
-        System.out.println("10 - List Watched");
-        System.out.println("11 - Delete Watched");
-        System.out.println("12 - Search Online (All)");
-        System.out.println("13 - Search Online (Movies)");
-        System.out.println("14 - Search Online (TV Series)");
-        System.out.println("15 - Search Online (Documentaries)");
-        System.out.println("16 - Import from TMDB");
+        System.out.println("1 - Import from TMDB");
+        System.out.println("2 - Search Online (All)");
+        System.out.println("3 - Search Online (Movies)");
+        System.out.println("4 - Search Online (TV Series)");
+        System.out.println("5 - Search Online (Documentaries)");
+        System.out.println("6 - Add Watched");
+        System.out.println("7 - List Watched");
+        System.out.println("8 - Search by Name");
+        System.out.println("9 - Save Movie");
+        System.out.println("10 - Save Series");
+        System.out.println("11 - Save Documentary");
+        System.out.println("12 - Get All");
+        System.out.println("13 - List Titles by Release Year");
+        System.out.println("14 - Get By Id");
+        System.out.println("15 - Update");
+        System.out.println("16 - Delete");
+        System.out.println("17 - Delete Watched");
         System.out.println("0 - Exit");
     }
 
@@ -45,6 +46,18 @@ public class TitleService {
 
         titles.forEach(System.out::println);
     }
+
+    public void getAllByReleaseYear() {
+        List<Title> titles = repository.getAllByReleaseYear();
+
+        if (titles.isEmpty()) {
+            System.out.println("Storage is empty");
+            return;
+        }
+
+        titles.forEach(System.out::println);
+    }
+
     public Title getById(Integer id) {
         Title title = repository.getById(id);
 

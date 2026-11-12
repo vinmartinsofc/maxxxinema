@@ -39,7 +39,7 @@ public class Runner {
 
                         break;
 
-                        case 1: {
+                        case 9: {
                             System.out.print("Name: ");
                             String name = scanner.nextLine();
 
@@ -66,7 +66,7 @@ public class Runner {
 
                         break;
 
-                        case 2: {
+                        case 10: {
 
                             System.out.print("Name: ");
                             String name = scanner.nextLine();
@@ -96,12 +96,12 @@ public class Runner {
 
                         break;
 
-                        case 3: {
+                        case 12: {
                             setNewTitle.getAll();
                         }
                         break;
 
-                        case 4: {
+                        case 14: {
                             System.out.print("Enter the title id: ");
                             Integer id = Integer.parseInt(scanner.nextLine());
                             setNewTitle.getById(id);
@@ -109,7 +109,7 @@ public class Runner {
 
                         break;
 
-                        case 5: {
+                        case 15: {
                             System.out.print("Enter the title id you want to update: ");
                             int id = Integer.parseInt(scanner.nextLine());
 
@@ -187,7 +187,7 @@ public class Runner {
                         }
                         break;
 
-                        case 6: {
+                        case 16: {
                             System.out.print("Enter the title id you want to delete: ");
                             Integer id = Integer.parseInt(scanner.nextLine());
                             setNewTitle.delete(id);
@@ -195,7 +195,7 @@ public class Runner {
 
                         break;
 
-                        case 7: {
+                        case 8: {
                             System.out.print("Search by name: ");
                             String query = scanner.nextLine();
                             setNewTitle.searchByName(query);
@@ -203,7 +203,7 @@ public class Runner {
                         }
                         break;
 
-                        case 8: {
+                        case 6: {
                             System.out.print("Title id (watched): ");
                             int titleId = Integer.parseInt(scanner.nextLine());
 
@@ -225,7 +225,7 @@ public class Runner {
 
                         break;
 
-                        case 9: {
+                        case 11: {
                             System.out.print("Name: ");
                             String name = scanner.nextLine();
 
@@ -253,13 +253,13 @@ public class Runner {
 
                         break;
 
-                        case 10: {
+                        case 7: {
                             watchedService.getAll();
                         }
 
                         break;
 
-                        case 11: {
+                        case 17: {
                             System.out.print("Watched entry id to delete: ");
                             int id = Integer.parseInt(scanner.nextLine());
                             watchedService.delete(id);
@@ -267,7 +267,7 @@ public class Runner {
 
                         break;
 
-                        case 12: {
+                        case 2: {
                             System.out.print("Enter the name: ");
                             String query = scanner.nextLine();
                             List<TmdbResult> results = setNewTitle.searchOnlineAll(query);
@@ -275,7 +275,7 @@ public class Runner {
                         }
                         break;
 
-                        case 13: {
+                        case 3: {
                             System.out.print("Search for movies: ");
                             String query = scanner.nextLine();
                             List<TmdbResult> results = setNewTitle.searchOnlineMovies(query);
@@ -283,7 +283,7 @@ public class Runner {
                         }
                         break;
 
-                        case 14: {
+                        case 4: {
                             System.out.print("Search for TV series: ");
                             String query = scanner.nextLine();
                             List<TmdbResult> results = setNewTitle.searchOnlineTV(query);
@@ -291,7 +291,7 @@ public class Runner {
                         }
                         break;
 
-                        case 15: {
+                        case 5: {
                             System.out.print("Search for documentaries: ");
                             String query = scanner.nextLine();
                             List<TmdbResult> results = setNewTitle.searchOnlineDocumentaries(query);
@@ -299,7 +299,7 @@ public class Runner {
                         }
                         break;
 
-                        case 16: {
+                        case 1: {
                             System.out.print("Search query to import: ");
                             String query = scanner.nextLine();
                             List<TmdbResult> results = setNewTitle.searchOnlineAll(query);
@@ -335,6 +335,11 @@ public class Runner {
                             } else {
                                 System.out.println("Import cancelled.");
                             }
+                        }
+                        break;
+
+                        case 13: {
+                            setNewTitle.getAllByReleaseYear();
                         }
                         break;
 
