@@ -2,3 +2,20 @@
 **/.env
 **/.env.*
 
+# Maven and Java build output
+/target/
+*.class
+
+# Local environment files; keep safe example templates versioned
+!/.env.example
+
+# Logs and JVM crash reports
+*.log
+hs_err_pid*
+replay_pid*
+
+# Local editor and operating-system files
+*.iml
+.DS_Store
+Thumbs.db
+
