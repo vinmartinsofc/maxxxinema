@@ -2,10 +2,12 @@ package com.maxxxinema.api;
 
 import com.maxxxinema.model.Documentary;
 import com.maxxxinema.model.Movie;
+import com.maxxxinema.model.Playlist;
 import com.maxxxinema.model.Series;
 import com.maxxxinema.model.Title;
 import com.maxxxinema.model.TmdbResult;
 import com.maxxxinema.model.WatchedTitle;
+import com.maxxxinema.repository.PlaylistRepository;
 import com.maxxxinema.repository.TitleRepository;
 import com.maxxxinema.repository.WatchedTitleRepository;
 import com.maxxxinema.service.TitleService;
@@ -32,6 +34,7 @@ import java.util.Set;
 
 public class ApiHandler implements HttpHandler {
     private final TitleRepository titleRepository = new TitleRepository();
+    private final PlaylistRepository playlistRepository = new PlaylistRepository();
     private final WatchedTitleRepository watchedRepository = new WatchedTitleRepository();
     private final TitleService titleService = new TitleService();
     private final WatchedService watchedService = new WatchedService();
@@ -67,6 +70,10 @@ public class ApiHandler implements HttpHandler {
             String query = queryParameters(exchange).get("query");
             if (query == null) throw new ApiException(400, "Informe o termo da busca.");
             sendJson(exchange, 200, titlesJson(titleRepository.searchByName(query)));
+        } else if (path.equals("/api/playlists")) {
+            routePlaylists(exchange, method);
+        } else if (path.startsWith("/api/playlists/")) {
+            routePlaylistById(exchange, method, path.substring("/api/playlists/".length()));
         } else if (path.startsWith("/api/titles/")) {
             routeTitleById(exchange, method, path.substring("/api/titles/".length()));
         } else if (path.equals("/api/watched")) {
@@ -79,6 +86,71 @@ public class ApiHandler implements HttpHandler {
             importTmdb(exchange);
         } else {
             throw new ApiException(404, "Rota não encontrada.");
+        }
+    }
+
+    private void routePlaylists(HttpExchange exchange, String method) throws IOException {
+        if (method.equals("GET")) {
+            JSONArray json = new JSONArray();
+            for (Playlist playlist : playlistRepository.getAll()) json.put(playlistJson(playlist));
+            sendJson(exchange, 200, json);
+        } else if (method.equals("POST")) {
+            JSONObject payload = readJson(exchange);
+            String name = payload.optString("name", "").trim();
+            String type = payload.optString("type", "").trim().toUpperCase(Locale.ROOT);
+            String filterField = payload.optString("filterField", "").trim().toUpperCase(Locale.ROOT);
+            String filterValue = payload.optString("filterValue", "").trim();
+            if (name.isEmpty() || name.length() > 120) {
+                throw new ApiException(400, "Informe um nome de playlist com até 120 caracteres.");
+            }
+            if (!type.equals("MANUAL") && !type.equals("RULE")) {
+                throw new ApiException(400, "Tipo de playlist inválido.");
+            }
+            if (type.equals("RULE")) {
+                if (!filterField.equals("DIRECTOR") && !filterField.equals("GENRE")) {
+                    throw new ApiException(400, "A regra deve filtrar por diretor ou gênero.");
+                }
+                if (filterValue.isEmpty() || filterValue.length() > 120) {
+                    throw new ApiException(400, "Informe um valor para a regra com até 120 caracteres.");
+                }
+            } else {
+                filterField = null;
+                filterValue = null;
+            }
+            Playlist playlist = playlistRepository.save(new Playlist(name, type, filterField, filterValue));
+            sendJson(exchange, 201, playlistJson(playlist));
+        } else {
+            throw new ApiException(405, "Método não permitido.");
+        }
+    }
+
+    private void routePlaylistById(HttpExchange exchange, String method, String path) throws IOException {
+        String[] parts = path.split("/");
+        int id = parseId(parts[0]);
+        Playlist playlist = playlistRepository.getById(id);
+        if (playlist == null) throw new ApiException(404, "Playlist não encontrada.");
+
+        if (parts.length == 1 && method.equals("DELETE")) {
+            playlistRepository.delete(id);
+            sendEmpty(exchange, 204);
+        } else if (parts.length == 2 && parts[1].equals("titles") && method.equals("POST")) {
+            if (!playlist.getType().equals("MANUAL")) {
+                throw new ApiException(400, "Playlists por regra não aceitam títulos manuais.");
+            }
+            int titleId = readJson(exchange).getInt("titleId");
+            requireTitle(titleId);
+            playlistRepository.addTitle(id, titleId);
+            sendEmpty(exchange, 204);
+        } else if (parts.length == 3 && parts[1].equals("titles") && method.equals("DELETE")) {
+            if (!playlist.getType().equals("MANUAL")) {
+                throw new ApiException(400, "Playlists por regra não aceitam remoções manuais.");
+            }
+            if (!playlistRepository.removeTitle(id, parseId(parts[2]))) {
+                throw new ApiException(404, "Título não encontrado nesta playlist.");
+            }
+            sendEmpty(exchange, 204);
+        } else {
+            throw new ApiException(405, "Método não permitido.");
         }
     }
 
@@ -322,6 +394,18 @@ public class ApiHandler implements HttpHandler {
         }
         if (title instanceof Documentary documentary) json.put("creator", documentary.getCreator());
         return json;
+    }
+
+    private static JSONObject playlistJson(Playlist playlist) {
+        JSONArray titleIds = new JSONArray();
+        for (int titleId : playlist.getTitleIds()) titleIds.put(titleId);
+        return new JSONObject()
+                .put("id", playlist.getId())
+                .put("name", playlist.getName())
+                .put("type", playlist.getType())
+                .put("filterField", playlist.getFilterField())
+                .put("filterValue", playlist.getFilterValue())
+                .put("titleIds", titleIds);
     }
 
     private static String categoryOf(Title title) {

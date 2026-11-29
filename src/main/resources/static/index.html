@@ -76,6 +76,25 @@
             <button id="sort-year" class="btn btn-outline-subtle btn-sm" aria-label="Ordenar por lançamentos mais recentes"><i class="bi bi-sort-down me-1"></i><span id="year-order-label">Mais recentes</span></button>
           </div>
         </div>
+        <div class="collection-filters">
+          <label for="library-director">Diretor <select id="library-director" class="form-select form-select-sm"><option value="">Todos os diretores</option></select></label>
+          <label for="library-genre">Gênero <select id="library-genre" class="form-select form-select-sm"><option value="">Todos os gêneros</option></select></label>
+        </div>
+        <section class="playlist-panel" aria-label="Playlists personalizadas">
+          <div class="playlist-heading">
+            <div><div class="eyebrow">SUA SELEÇÃO</div><h2>Playlists</h2></div>
+            <div class="playlist-controls">
+              <select id="playlist-select" class="form-select form-select-sm" aria-label="Selecionar playlist"><option value="">Toda a coleção</option></select>
+              <button id="create-playlist" class="btn btn-outline-subtle btn-sm" type="button"><i class="bi bi-plus-lg me-1"></i> Criar playlist</button>
+              <button id="delete-playlist" class="btn btn-outline-subtle btn-sm" type="button" hidden><i class="bi bi-trash me-1"></i> Excluir</button>
+            </div>
+          </div>
+          <div id="manual-playlist-tools" class="manual-playlist-tools" hidden>
+            <label for="playlist-title-select">Adicionar título à playlist</label>
+            <select id="playlist-title-select" class="form-select form-select-sm"></select>
+            <button id="add-playlist-title" class="btn btn-accent btn-sm" type="button">Adicionar</button>
+          </div>
+        </section>
         <div id="library-grid" class="title-grid"></div>
       </section>
 
@@ -193,6 +212,25 @@
 
   <div class="modal fade" id="id-modal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><form id="id-form"><div class="modal-header"><h2 class="modal-title fs-5">Buscar por ID</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div><div class="modal-body"><label class="form-label" for="lookup-id">ID do título</label><input id="lookup-id" class="form-control" type="number" min="1" required></div><div class="modal-footer"><button class="btn btn-accent" type="submit">Buscar</button></div></form></div></div>
+  </div>
+
+  <div class="modal fade" id="playlist-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form id="playlist-form">
+          <div class="modal-header"><div><div class="eyebrow">SUA SELEÇÃO</div><h2 class="modal-title">Criar playlist</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+          <div class="modal-body">
+            <div class="mb-3"><label class="form-label" for="playlist-name">Nome</label><input id="playlist-name" class="form-control" maxlength="120" required placeholder="Ex.: Filmes do Kurosawa"></div>
+            <div class="mb-3"><label class="form-label" for="playlist-type">Tipo</label><select id="playlist-type" class="form-select"><option value="MANUAL">Manual — escolher títulos</option><option value="RULE">Dinâmica — filtrar por uma regra</option></select></div>
+            <div id="playlist-rule-fields" class="row g-3" hidden>
+              <div class="col-5"><label class="form-label" for="playlist-filter-field">Filtrar por</label><select id="playlist-filter-field" class="form-select"><option value="DIRECTOR">Diretor</option><option value="GENRE">Gênero</option></select></div>
+              <div class="col-7"><label class="form-label" for="playlist-filter-value">Valor</label><input id="playlist-filter-value" class="form-control" maxlength="120" placeholder="Digite qualquer diretor ou gênero"></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-outline-subtle" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-accent" type="submit">Criar playlist</button></div>
+        </form>
+      </div>
+    </div>
   </div>
 
   <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="app-toast" class="toast border-0" role="status"><div class="d-flex"><div id="toast-message" class="toast-body"></div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Fechar"></button></div></div></div>

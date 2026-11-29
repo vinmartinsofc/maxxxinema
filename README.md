@@ -10,6 +10,7 @@ Aplicação Java para organizar uma coleção de filmes, séries e documentário
 
 - Cadastro, edição, consulta e exclusão de filmes, séries e documentários.
 - Busca na coleção e filtro inclusivo entre anos de lançamento, com ordenação dos mais recentes para os mais antigos e opção de inverter.
+- Filtros e busca da coleção por diretor e gênero; playlists manuais ou dinâmicas por diretor/gênero personalizado.
 - Cartões do painel para abrir a coleção completa, filmes, séries e histórico de assistidos.
 - Busca TMDB por tipo, com pôsteres, sinopses e opção de importar títulos.
 - Correção de pôster de título existente pela busca TMDB, sem digitar uma URL manualmente.
@@ -25,7 +26,7 @@ Aplicação Java para organizar uma coleção de filmes, séries e documentário
 - PostgreSQL
 - Chave da API TMDB para busca online e preenchimento de pôsteres
 
-As tabelas `titles` e `watched_titles` precisam existir no banco. Para bancos criados antes da inclusão de pôsteres, aplique uma vez a [migração SQL](src/main/resources/db/migration/001_add_title_poster_path.sql).
+As tabelas `titles` e `watched_titles` precisam existir no banco. Aplique uma vez, em ordem, as migrações em `src/main/resources/db/migration` (incluindo as tabelas necessárias para pôsteres e playlists).
 
 Configure as variáveis de ambiente no terminal antes de iniciar. Exemplo no PowerShell:
 

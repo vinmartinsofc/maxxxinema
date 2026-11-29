@@ -1,11 +1,13 @@
 const state = {
   titles: [], watched: [], libraryQuery: '', libraryCategory: '', releaseYearFrom: '', releaseYearTo: '',
+  libraryDirector: '', libraryGenre: '', playlists: [], activePlaylistId: '',
   yearDescending: true, watchedQuery: '', watchedYearFrom: '', watchedYearTo: '', detailTitle: null, posterTargetId: null
 };
 const titleModal = new bootstrap.Modal(document.getElementById('title-modal'));
 const watchedModal = new bootstrap.Modal(document.getElementById('watched-modal'));
 const idModal = new bootstrap.Modal(document.getElementById('id-modal'));
 const detailsModal = new bootstrap.Modal(document.getElementById('title-details-modal'));
+const playlistModal = new bootstrap.Modal(document.getElementById('playlist-modal'));
 
 const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -47,7 +49,7 @@ function showEmpty(element, icon, title, description) {
   element.innerHTML = `<div class="empty-state"><i class="bi ${icon}"></i><strong>${escapeHtml(title)}</strong><span>${escapeHtml(description)}</span></div>`;
 }
 
-function titleCard(title, online = false, watchedCount = 0) {
+function titleCard(title, online = false, watchedCount = 0, playlistActions = false) {
   const name = title.displayName || title.title || title.name || 'Sem título';
   const category = online ? title.mediaType : categoryKey(title.category);
   const year = yearOf(online ? title.releaseDate : title.releaseDate);
@@ -64,7 +66,7 @@ function titleCard(title, online = false, watchedCount = 0) {
     ? state.posterTargetId !== null
       ? `<button class="btn btn-accent btn-sm w-100 choose-poster" data-result="${escapeHtml(JSON.stringify(title))}" ${poster ? '' : 'disabled'}><i class="bi bi-check2 me-1"></i> Usar este pôster</button>`
       : `<button class="btn btn-accent btn-sm w-100 import-title" data-result="${escapeHtml(JSON.stringify(title))}"><i class="bi bi-plus-lg me-1"></i> Adicionar à coleção</button>`
-    : `<button class="card-action edit-title" data-id="${title.id}"><i class="bi bi-pencil me-1"></i>Editar</button><button class="card-action delete-title" data-id="${title.id}"><i class="bi bi-trash me-1"></i>Excluir</button>`;
+    : `<button class="card-action edit-title" data-id="${title.id}"><i class="bi bi-pencil me-1"></i>Editar</button><button class="card-action delete-title" data-id="${title.id}"><i class="bi bi-trash me-1"></i>Excluir</button>${playlistActions ? `<button class="card-action remove-playlist-title" data-id="${title.id}" title="Remover da playlist" aria-label="Remover ${escapeHtml(name)} da playlist"><i class="bi bi-bookmark-dash"></i></button>` : ''}`;
   const heading = online
     ? `<h3 class="card-title" title="${escapeHtml(name)}">${escapeHtml(name)}</h3>`
     : `<button class="card-title details-title" data-id="${title.id}" title="Ver detalhes">${escapeHtml(name)}</button>`;
@@ -80,9 +82,27 @@ function titleCard(title, online = false, watchedCount = 0) {
 
 function renderLibrary() {
   const grid = document.getElementById('library-grid');
+  const activePlaylist = state.playlists.find((playlist) => String(playlist.id) === state.activePlaylistId);
   let visible = [...state.titles];
-  if (state.libraryQuery) visible = visible.filter((title) => title.name.toLowerCase().includes(state.libraryQuery));
+  if (state.libraryQuery) visible = visible.filter((title) =>
+    title.name.toLocaleLowerCase('pt-BR').includes(state.libraryQuery)
+    || (title.director || '').toLocaleLowerCase('pt-BR').includes(state.libraryQuery));
   if (state.libraryCategory) visible = visible.filter((title) => categoryKey(title.category) === state.libraryCategory);
+  if (state.libraryDirector) visible = visible.filter((title) =>
+    categoryKey(title.category) === 'MOVIE' && title.director === state.libraryDirector);
+  if (state.libraryGenre) visible = visible.filter((title) => title.genre === state.libraryGenre);
+  if (activePlaylist?.type === 'MANUAL') {
+    const titleIds = new Set(activePlaylist.titleIds);
+    visible = visible.filter((title) => titleIds.has(title.id));
+  } else if (activePlaylist?.type === 'RULE') {
+    const expected = activePlaylist.filterValue.toLocaleLowerCase('pt-BR');
+    visible = visible.filter((title) => {
+      const actual = activePlaylist.filterField === 'DIRECTOR'
+        ? categoryKey(title.category) === 'MOVIE' ? title.director : ''
+        : title.genre;
+      return (actual || '').trim().toLocaleLowerCase('pt-BR') === expected;
+    });
+  }
   if (state.releaseYearFrom) visible = visible.filter((title) => Number(yearOf(title.releaseDate)) >= Number(state.releaseYearFrom));
   if (state.releaseYearTo) visible = visible.filter((title) => Number(yearOf(title.releaseDate)) <= Number(state.releaseYearTo));
   visible.sort((a, b) => {
@@ -90,7 +110,7 @@ function renderLibrary() {
     return (state.yearDescending ? yearDifference : -yearDifference) || a.name.localeCompare(b.name);
   });
   const categoryLabel = { MOVIE: 'Filmes', SERIES: 'Séries', DOCUMENTARY: 'Documentários' }[state.libraryCategory];
-  document.getElementById('library-heading-label').textContent = categoryLabel ? `${categoryLabel} na coleção` : 'Minha coleção';
+  document.getElementById('library-heading-label').textContent = activePlaylist?.name || (categoryLabel ? `${categoryLabel} na coleção` : 'Minha coleção');
   document.getElementById('library-count').textContent = visible.length;
   document.getElementById('stat-total').textContent = state.titles.length;
   document.getElementById('stat-movies').textContent = state.titles.filter((title) => categoryKey(title.category) === 'MOVIE').length;
@@ -102,11 +122,11 @@ function renderLibrary() {
     return;
   }
   if (!visible.length) {
-    const hasFilter = state.libraryQuery || state.libraryCategory || state.releaseYearFrom || state.releaseYearTo;
+    const hasFilter = state.libraryQuery || state.libraryCategory || state.libraryDirector || state.libraryGenre || activePlaylist || state.releaseYearFrom || state.releaseYearTo;
     showEmpty(grid, 'bi-collection-play', hasFilter ? 'Nenhum título encontrado' : 'Sua coleção começa aqui', hasFilter ? 'Ajuste os filtros aplicados.' : 'Adicione um título ou descubra algo novo no catálogo.');
     return;
   }
-  grid.innerHTML = visible.map((title) => titleCard(title)).join('');
+  grid.innerHTML = visible.map((title) => titleCard(title, false, 0, activePlaylist?.type === 'MANUAL')).join('');
 }
 
 function renderMostWatched() {
@@ -178,9 +198,53 @@ function showTitleDetails(title) {
 async function refreshTitles() {
   state.titles = await api('/api/titles');
   populateLibraryYears();
+  populateCollectionFilters();
   mergeWatchedPosters();
+  await refreshPlaylists();
   renderLibrary();
   populateWatchedTitles();
+}
+
+function populateCollectionFilters() {
+  const director = document.getElementById('library-director');
+  const genre = document.getElementById('library-genre');
+  const directors = [...new Set(state.titles
+    .filter((title) => categoryKey(title.category) === 'MOVIE' && title.director?.trim())
+    .map((title) => title.director.trim()))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const genres = [...new Set(state.titles
+    .filter((title) => title.genre?.trim())
+    .map((title) => title.genre.trim()))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  director.innerHTML = '<option value="">Todos os diretores</option>' +
+    directors.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('');
+  genre.innerHTML = '<option value="">Todos os gêneros</option>' +
+    genres.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('');
+  director.value = directors.includes(state.libraryDirector) ? state.libraryDirector : '';
+  genre.value = genres.includes(state.libraryGenre) ? state.libraryGenre : '';
+  state.libraryDirector = director.value;
+  state.libraryGenre = genre.value;
+}
+
+async function refreshPlaylists(selectedId = state.activePlaylistId) {
+  state.playlists = await api('/api/playlists');
+  state.activePlaylistId = state.playlists.some((playlist) => String(playlist.id) === String(selectedId))
+    ? String(selectedId) : '';
+  const select = document.getElementById('playlist-select');
+  select.innerHTML = '<option value="">Toda a coleção</option>' +
+    state.playlists.map((playlist) => `<option value="${playlist.id}">${escapeHtml(playlist.name)}</option>`).join('');
+  select.value = state.activePlaylistId;
+  const activePlaylist = state.playlists.find((playlist) => String(playlist.id) === state.activePlaylistId);
+  document.getElementById('delete-playlist').hidden = !activePlaylist;
+  document.getElementById('manual-playlist-tools').hidden = activePlaylist?.type !== 'MANUAL';
+  if (activePlaylist?.type === 'MANUAL') {
+    const selectTitle = document.getElementById('playlist-title-select');
+    const existing = new Set(activePlaylist.titleIds);
+    const available = state.titles.filter((title) => !existing.has(title.id));
+    selectTitle.innerHTML = available.length
+      ? available.map((title) => `<option value="${title.id}">${escapeHtml(title.name)} (${escapeHtml(yearOf(title.releaseDate))})</option>`).join('')
+      : '<option value="">Todos os títulos já estão na playlist</option>';
+    document.getElementById('add-playlist-title').disabled = available.length === 0;
+  }
+  renderLibrary();
 }
 
 function updateYearSelect(selectId, placeholder, counts, selectedYear) {
@@ -353,6 +417,68 @@ document.querySelectorAll('[data-action="add-watched"]').forEach((button) => but
 document.getElementById('theme-toggle').addEventListener('click', () => setTheme(document.documentElement.dataset.bsTheme === 'dark' ? 'light' : 'dark'));
 document.getElementById('mobile-theme-toggle').addEventListener('click', () => setTheme(document.documentElement.dataset.bsTheme === 'dark' ? 'light' : 'dark'));
 document.getElementById('title-category').addEventListener('change', updateExtraFields);
+document.getElementById('playlist-type').addEventListener('change', (event) => {
+  const isRule = event.target.value === 'RULE';
+  document.getElementById('playlist-rule-fields').hidden = !isRule;
+  document.getElementById('playlist-filter-value').required = isRule;
+});
+document.getElementById('create-playlist').addEventListener('click', () => {
+  document.getElementById('playlist-form').reset();
+  document.getElementById('playlist-rule-fields').hidden = true;
+  document.getElementById('playlist-filter-value').required = false;
+  playlistModal.show();
+});
+document.getElementById('playlist-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const type = document.getElementById('playlist-type').value;
+  const payload = {
+    name: document.getElementById('playlist-name').value.trim(),
+    type,
+    filterField: type === 'RULE' ? document.getElementById('playlist-filter-field').value : null,
+    filterValue: type === 'RULE' ? document.getElementById('playlist-filter-value').value.trim() : null
+  };
+  try {
+    const playlist = await api('/api/playlists', { method: 'POST', body: JSON.stringify(payload) });
+    playlistModal.hide();
+    await refreshPlaylists(String(playlist.id));
+    notify('Playlist criada.');
+  } catch (error) { notify(error.message, 'error'); }
+});
+document.getElementById('playlist-select').addEventListener('change', async (event) => {
+  state.activePlaylistId = event.target.value;
+  try { await refreshPlaylists(state.activePlaylistId); }
+  catch (error) { notify(error.message, 'error'); }
+});
+document.getElementById('delete-playlist').addEventListener('click', async () => {
+  const playlist = state.playlists.find((item) => String(item.id) === state.activePlaylistId);
+  if (!playlist || !confirm(`Excluir a playlist “${playlist.name}”?`)) return;
+  try {
+    await api(`/api/playlists/${playlist.id}`, { method: 'DELETE' });
+    await refreshPlaylists('');
+    notify('Playlist excluída.');
+  } catch (error) { notify(error.message, 'error'); }
+});
+document.getElementById('add-playlist-title').addEventListener('click', async () => {
+  const playlist = state.playlists.find((item) => String(item.id) === state.activePlaylistId);
+  const titleId = document.getElementById('playlist-title-select').value;
+  if (!playlist || !titleId) return;
+  try {
+    await api(`/api/playlists/${playlist.id}/titles`, {
+      method: 'POST',
+      body: JSON.stringify({ titleId: Number(titleId) })
+    });
+    await refreshPlaylists(state.activePlaylistId);
+    notify('Título adicionado à playlist.');
+  } catch (error) { notify(error.message, 'error'); }
+});
+document.getElementById('library-director').addEventListener('change', (event) => {
+  state.libraryDirector = event.target.value;
+  renderLibrary();
+});
+document.getElementById('library-genre').addEventListener('change', (event) => {
+  state.libraryGenre = event.target.value;
+  renderLibrary();
+});
 document.getElementById('find-poster-tmdb').addEventListener('click', () => {
   const titleId = Number(document.getElementById('title-id').value);
   const title = state.titles.find((item) => item.id === titleId);
@@ -429,11 +555,18 @@ document.querySelectorAll('[data-stat-filter]').forEach((button) => button.addEv
   }
   state.libraryCategory = filter === 'all' ? '' : filter;
   state.libraryQuery = '';
+  state.libraryDirector = '';
+  state.libraryGenre = '';
+  state.activePlaylistId = '';
   state.releaseYearFrom = '';
   state.releaseYearTo = '';
   document.getElementById('library-query').value = '';
+  document.getElementById('library-director').value = '';
+  document.getElementById('library-genre').value = '';
+  document.getElementById('playlist-select').value = '';
   document.getElementById('library-year-from').value = '';
   document.getElementById('library-year-to').value = '';
+  refreshPlaylists('');
   switchSection('library');
   renderLibrary();
   document.getElementById('library-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -499,6 +632,16 @@ document.addEventListener('click', async (event) => {
   if (remove && confirm('Excluir este título da coleção?')) {
     try { await api(`/api/titles/${remove.dataset.id}`, { method: 'DELETE' }); await refreshTitles(); notify('Título excluído.'); }
     catch (error) { notify(error.message, 'error'); }
+  }
+  const removePlaylistTitle = event.target.closest('.remove-playlist-title');
+  if (removePlaylistTitle) {
+    const playlist = state.playlists.find((item) => String(item.id) === state.activePlaylistId);
+    if (!playlist) return;
+    try {
+      await api(`/api/playlists/${playlist.id}/titles/${removePlaylistTitle.dataset.id}`, { method: 'DELETE' });
+      await refreshPlaylists(state.activePlaylistId);
+      notify('Título removido da playlist.');
+    } catch (error) { notify(error.message, 'error'); }
   }
   const removeWatched = event.target.closest('.delete-watched');
   if (removeWatched && confirm('Excluir este registro de sessão?')) {

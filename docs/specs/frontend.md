@@ -15,8 +15,9 @@ O desenvolvedor responsável é desenvolvedor back-end Java, com conhecimentos b
 3. **TMDB discovery:** search all titles, movies, series, or documentaries. Render each online result with its TMDB poster when available, title, year, type, rating, and synopsis; support importing a result into the saved catalog.
 4. **Watched history:** record a catalog title using a searchable selector, watched date, 0–10 rating, and comment; search and filter records by inclusive watched-year range, list newest sessions first with legible poster thumbnails, and delete individual entries.
 5. **Most watched:** rank titles by the number of watched-history records and show up to five titles with the highest counts on the collection dashboard. Refresh the ranking whenever watched records change; hide the section when there are no records.
-6. **Appearance and layout:** Bootstrap 5, dark/black default palette with gold accents, a light theme persisted across reloads, responsive layouts for desktop and mobile, and accessible labels for controls.
-7. **Errors:** show API or connection errors to the user; do not report failed database writes as successful.
+6. **Collection filters and playlists:** filter saved titles by director or genre and search by title or director. Support persistent manual playlists and dynamic playlists based on an exact director or genre value, including genres not otherwise known to the app. Manual playlists allow adding and removing saved titles; dynamic playlists update as titles change.
+7. **Appearance and layout:** Bootstrap 5, dark/black default palette with gold accents, a light theme persisted across reloads, responsive layouts for desktop and mobile, and accessible labels for controls.
+8. **Errors:** show API or connection errors to the user; do not report failed database writes as successful.
 
 ## CLI menu parity
 
@@ -38,6 +39,7 @@ The web UI must expose the existing menu actions through visible controls:
 - `WebApplication` starts the static server and API; no Spring or other backend framework is used.
 - Existing Java services and JDBC repositories remain the persistence layer; PostgreSQL access continues through JDBC.
 - TMDB poster paths are stored in `titles.poster_path`; apply `src/main/resources/db/migration/001_add_title_poster_path.sql` to an existing database before starting the application. Existing watched titles without a poster are backfilled through TMDB when the watched list is loaded.
+- Apply `src/main/resources/db/migration/002_create_playlists.sql` to create the persistent playlist tables.
 - `/api/titles` handles catalog CRUD and name/ID/year queries.
 - `/api/watched` handles watched entries.
 - `/api/tmdb/search` proxies existing TMDB searches; `/api/tmdb/import` imports a result.
@@ -55,6 +57,11 @@ The web UI must expose the existing menu actions through visible controls:
 | `PUT` | `/api/titles/{id}` | Update a title |
 | `PATCH` | `/api/titles/{id}` | Change or clear only `posterPath` |
 | `DELETE` | `/api/titles/{id}` | Delete a title |
+| `GET` | `/api/playlists` | List playlists and manually selected title IDs |
+| `POST` | `/api/playlists` | Create a manual or director/genre rule playlist |
+| `DELETE` | `/api/playlists/{id}` | Delete a playlist |
+| `POST` | `/api/playlists/{id}/titles` | Add a title to a manual playlist |
+| `DELETE` | `/api/playlists/{id}/titles/{titleId}` | Remove a title from a manual playlist |
 | `GET` | `/api/watched` | List watched records |
 | `POST` | `/api/watched` | Create a watched record |
 | `DELETE` | `/api/watched/{id}` | Delete a watched record |
@@ -77,6 +84,8 @@ Title payloads use `name`, `releaseDate` (year), `category` (`MOVIE`, `SERIES`, 
 - Watched records can be created, listed, and removed; an invalid rating or missing title is rejected.
 - The watched-session form filters its title selector by the search field, and watched-history posters render at a readable portrait size on desktop and mobile.
 - The dashboard's “Mais assistidos” ranking counts watched records per title, orders by count descending, and updates after adding or removing a session.
+- Collection search matches movie directors; director and genre filters include all registered values, and custom rule playlists match titles by director or genre as titles are added or edited.
+- Manual playlists retain their selected title IDs across reloads, allow adding/removing titles, and are cleaned up when a title is deleted.
 - Theme selection survives a reload, and the navigation and forms remain usable at narrow viewport widths.
 
 ## Handoff notes
