@@ -56,5 +56,3 @@ Abra [http://localhost:8080](http://localhost:8080) no navegador. O servidor web
 - `com.sun.net.httpserver.HttpServer`
 - HTML, CSS, JavaScript vanilla e Bootstrap 5
 - TMDB para descoberta e pôsteres
-
-Consulte a [especificação do front end](docs/specs/frontend.md) para os requisitos funcionais, o contrato da API e as orientações para continuidade do desenvolvimento.
