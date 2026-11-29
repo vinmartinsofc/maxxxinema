@@ -223,8 +223,8 @@
             <div class="mb-3"><label class="form-label" for="playlist-name">Nome</label><input id="playlist-name" class="form-control" maxlength="120" required placeholder="Ex.: Filmes do Kurosawa"></div>
             <div class="mb-3"><label class="form-label" for="playlist-type">Tipo</label><select id="playlist-type" class="form-select"><option value="MANUAL">Manual — escolher títulos</option><option value="RULE">Dinâmica — filtrar por uma regra</option></select></div>
             <div id="playlist-rule-fields" class="row g-3" hidden>
-              <div class="col-5"><label class="form-label" for="playlist-filter-field">Filtrar por</label><select id="playlist-filter-field" class="form-select"><option value="DIRECTOR">Diretor</option><option value="GENRE">Gênero</option></select></div>
-              <div class="col-7"><label class="form-label" for="playlist-filter-value">Valor</label><input id="playlist-filter-value" class="form-control" maxlength="120" placeholder="Digite qualquer diretor ou gênero"></div>
+              <div class="col-5"><label class="form-label" for="playlist-filter-field">Filtrar por</label><select id="playlist-filter-field" class="form-select"><option value="DIRECTOR">Diretor</option><option value="GENRE">Gênero</option><option value="YEAR">Ano de lançamento</option></select></div>
+              <div class="col-7"><label class="form-label" for="playlist-filter-value">Critério</label><input id="playlist-filter-value" class="form-control" maxlength="120" placeholder="Insira o critério"></div>
             </div>
           </div>
           <div class="modal-footer"><button type="button" class="btn btn-outline-subtle" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-accent" type="submit">Criar playlist</button></div>

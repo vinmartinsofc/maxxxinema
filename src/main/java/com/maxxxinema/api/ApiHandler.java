@@ -107,11 +107,14 @@ public class ApiHandler implements HttpHandler {
                 throw new ApiException(400, "Tipo de playlist inválido.");
             }
             if (type.equals("RULE")) {
-                if (!filterField.equals("DIRECTOR") && !filterField.equals("GENRE")) {
-                    throw new ApiException(400, "A regra deve filtrar por diretor ou gênero.");
+                if (!filterField.equals("DIRECTOR") && !filterField.equals("GENRE") && !filterField.equals("YEAR")) {
+                    throw new ApiException(400, "A regra deve filtrar por diretor, gênero ou ano de lançamento.");
                 }
                 if (filterValue.isEmpty() || filterValue.length() > 120) {
                     throw new ApiException(400, "Informe um valor para a regra com até 120 caracteres.");
+                }
+                if (filterField.equals("YEAR") && !filterValue.matches("\\d{4}")) {
+                    throw new ApiException(400, "Informe o ano de lançamento com quatro dígitos.");
                 }
             } else {
                 filterField = null;

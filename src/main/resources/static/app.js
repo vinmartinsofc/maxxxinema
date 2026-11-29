@@ -97,9 +97,14 @@ function renderLibrary() {
   } else if (activePlaylist?.type === 'RULE') {
     const expected = activePlaylist.filterValue.toLocaleLowerCase('pt-BR');
     visible = visible.filter((title) => {
-      const actual = activePlaylist.filterField === 'DIRECTOR'
-        ? categoryKey(title.category) === 'MOVIE' ? title.director : ''
-        : title.genre;
+      let actual = '';
+      if (activePlaylist.filterField === 'DIRECTOR') {
+        actual = categoryKey(title.category) === 'MOVIE' ? title.director : '';
+      } else if (activePlaylist.filterField === 'GENRE') {
+        actual = title.genre;
+      } else if (activePlaylist.filterField === 'YEAR') {
+        actual = String(title.releaseDate);
+      }
       return (actual || '').trim().toLocaleLowerCase('pt-BR') === expected;
     });
   }
@@ -422,10 +427,27 @@ document.getElementById('playlist-type').addEventListener('change', (event) => {
   document.getElementById('playlist-rule-fields').hidden = !isRule;
   document.getElementById('playlist-filter-value').required = isRule;
 });
+document.getElementById('playlist-filter-field').addEventListener('change', (event) => {
+  const input = document.getElementById('playlist-filter-value');
+  const isYear = event.target.value === 'YEAR';
+  input.type = isYear ? 'number' : 'text';
+  input.inputMode = isYear ? 'numeric' : 'text';
+  input.placeholder = isYear ? 'Ano de lançamento (ex.: 1999)' : 'Insira o critério (diretor ou gênero)';
+  if (isYear) {
+    input.min = '1000';
+    input.max = '9999';
+    input.step = '1';
+  } else {
+    input.removeAttribute('min');
+    input.removeAttribute('max');
+    input.removeAttribute('step');
+  }
+});
 document.getElementById('create-playlist').addEventListener('click', () => {
   document.getElementById('playlist-form').reset();
   document.getElementById('playlist-rule-fields').hidden = true;
   document.getElementById('playlist-filter-value').required = false;
+  document.getElementById('playlist-filter-field').dispatchEvent(new Event('change'));
   playlistModal.show();
 });
 document.getElementById('playlist-form').addEventListener('submit', async (event) => {

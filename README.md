@@ -4,13 +4,15 @@ Aplicação Java para organizar uma coleção de filmes, séries e documentário
 
 ## Prévia
 
-![Painel do MaXXXinema com a ilustração dourada da página e os indicadores da coleção](docs/images/dashboard.png)
+<p align="center">
+  <img src="docs/images/preview.gif" alt="Demonstração do MaXXXinema: coleção, busca no TMDB, temas claro e escuro e histórico" width="820">
+</p>
 
 ## Funcionalidades
 
 - Cadastro, edição, consulta e exclusão de filmes, séries e documentários.
 - Busca na coleção e filtro inclusivo entre anos de lançamento, com ordenação dos mais recentes para os mais antigos e opção de inverter.
-- Filtros e busca da coleção por diretor e gênero; playlists manuais ou dinâmicas por diretor/gênero personalizado.
+- Filtros e busca da coleção por diretor e gênero; playlists manuais ou dinâmicas por diretor, gênero ou ano de lançamento.
 - Cartões do painel para abrir a coleção completa, filmes, séries e histórico de assistidos.
 - Busca TMDB por tipo, com pôsteres, sinopses e opção de importar títulos.
 - Correção de pôster de título existente pela busca TMDB, sem digitar uma URL manualmente.
@@ -26,7 +28,7 @@ Aplicação Java para organizar uma coleção de filmes, séries e documentário
 - PostgreSQL
 - Chave da API TMDB para busca online e preenchimento de pôsteres
 
-As tabelas `titles` e `watched_titles` precisam existir no banco. Aplique uma vez, em ordem, as migrações em `src/main/resources/db/migration` (incluindo as tabelas necessárias para pôsteres e playlists).
+As tabelas `titles` e `watched_titles` precisam existir no banco. Aplique uma vez, em ordem, as migrações em `src/main/resources/db/migration` (incluindo as tabelas necessárias para pôsteres e playlists). Para bancos que já aplicaram a migração de playlists, aplique também `003_add_release_year_playlist_filter.sql` para habilitar o critério por ano.
 
 Configure as variáveis de ambiente no terminal antes de iniciar. Exemplo no PowerShell:
 
